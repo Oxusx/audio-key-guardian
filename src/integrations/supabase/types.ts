@@ -27,6 +27,7 @@ export type Database = {
           key_code: string
           key_name: string | null
         }
+        ComputedFields: never
         Insert: {
           access_type: string
           artist_profile_id?: string | null
@@ -73,6 +74,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_details?: Json | null
           action_type: string
@@ -109,6 +111,7 @@ export type Database = {
           roi_percentage: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accept_investments?: boolean
           admin_id: string
@@ -147,6 +150,7 @@ export type Database = {
           user_id: string | null
           user_session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           browser?: string | null
           country?: string | null
@@ -190,6 +194,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           banner_image_url?: string | null
           bio?: string | null
@@ -239,6 +244,7 @@ export type Database = {
           shopify_product_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           artist_amount: number
           artist_user_id: string
@@ -288,6 +294,7 @@ export type Database = {
           id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           created_at?: string
@@ -326,6 +333,7 @@ export type Database = {
           project_name: string
           roi_percentage: number
         }
+        ComputedFields: never
         Insert: {
           admin_email: string
           admin_signed_at?: string | null
@@ -377,6 +385,7 @@ export type Database = {
           user_email: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           processed_at?: string | null
@@ -407,6 +416,7 @@ export type Database = {
           last_accessed: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -431,6 +441,7 @@ export type Database = {
           project_name: string
           user_email: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -460,6 +471,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           artist_id: string
           created_at?: string
@@ -505,6 +517,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           charges_enabled?: boolean
           created_at?: string
@@ -538,6 +551,7 @@ export type Database = {
           stripe_transfer_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -567,6 +581,7 @@ export type Database = {
           name: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind: string
@@ -588,6 +603,7 @@ export type Database = {
           track_name: string
           user_session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -615,6 +631,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           consent_given?: boolean
           consent_text?: string | null
@@ -648,6 +665,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -667,7 +685,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      bootstrap_first_admin: { Args: never; Returns: undefined }
+      bootstrap_first_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_public_admin_settings: {
         Args: { admin_id_param?: string }
         Returns: {
@@ -677,7 +698,10 @@ export type Database = {
           project_name: string
         }[]
       }
-      get_total_investments: { Args: never; Returns: number }
+      get_total_investments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_track_like_count: {
         Args: { track_name_param: string }
         Returns: number
@@ -739,12 +763,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -768,11 +792,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -793,11 +817,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -818,11 +842,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -835,11 +859,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
