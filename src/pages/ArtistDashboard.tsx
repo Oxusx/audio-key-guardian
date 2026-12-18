@@ -296,7 +296,6 @@ const ArtistDashboard = () => {
           <KeyGeneratorWithMerch
             userId={user.id}
             artistProfileId={artistProfileId}
-            hasAudioFiles={audioFiles.length > 0}
           />
         </div>
 

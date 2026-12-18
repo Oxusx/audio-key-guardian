@@ -25,10 +25,9 @@ interface AccessKey {
 interface KeyGeneratorWithMerchProps {
   userId: string;
   artistProfileId?: string;
-  hasAudioFiles: boolean;
 }
 
-const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGeneratorWithMerchProps) => {
+const KeyGeneratorWithMerch = ({ userId, artistProfileId }: KeyGeneratorWithMerchProps) => {
   const { toast } = useToast();
   const [keys, setKeys] = useState<AccessKey[]>([]);
   const [selectedAccessType, setSelectedAccessType] = useState<'24h' | '48h' | 'indefinite'>('24h');
@@ -37,16 +36,18 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editCode, setEditCode] = useState('');
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => { loadKeys(); }, [userId]);
 
   const loadKeys = async () => {
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('access_keys')
         .select('*')
         .eq('created_by', userId)
         .order('created_at', { ascending: false });
+      if (error) throw error;
       if (data) setKeys(data as unknown as AccessKey[]);
     } catch (err) {
       console.error('Error loading keys:', err);
@@ -56,6 +57,8 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
   const generateUniqueCode = () => Math.random().toString(36).substr(2, 8).toUpperCase();
 
   const generateKey = async () => {
+    if (generating) return;
+    setGenerating(true);
     const now = new Date();
     let expiresAt: Date | null = null;
     if (selectedAccessType === '24h') expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -99,6 +102,8 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
       throw lastError || new Error('Could not generate a unique key, please try again.');
     } catch (error: any) {
       toast({ title: 'Generation failed', description: error.message, variant: 'destructive' });
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -168,8 +173,9 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <Label>Key</Label>
+          <Label htmlFor="access-key-code">Key</Label>
           <Input
+            id="access-key-code"
             value={keyName}
             onChange={(e) => setKeyName(e.target.value.toUpperCase())}
             placeholder="Type a key or leave blank"
@@ -179,9 +185,9 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
         </div>
 
         <div>
-          <Label>Duration</Label>
+          <Label htmlFor="access-key-duration">Duration</Label>
           <Select value={selectedAccessType} onValueChange={(v: any) => setSelectedAccessType(v)}>
-            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="access-key-duration" className="mt-1"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="24h">24 Hours</SelectItem>
               <SelectItem value="48h">48 Hours</SelectItem>
@@ -198,8 +204,8 @@ const KeyGeneratorWithMerch = ({ userId, artistProfileId, hasAudioFiles }: KeyGe
           <Switch checked={includesMerch} onCheckedChange={setIncludesMerch} />
         </div>
 
-        <Button onClick={generateKey} className="w-full" variant="gradient" disabled={!hasAudioFiles}>
-          Generate Key
+        <Button onClick={generateKey} className="w-full" variant="gradient" disabled={generating}>
+          {generating ? 'Generating…' : 'Generate Key'}
         </Button>
 
         <div className="space-y-2 max-h-64 overflow-y-auto">
